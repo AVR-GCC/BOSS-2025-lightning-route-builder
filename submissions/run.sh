@@ -12,7 +12,7 @@ payment_request_hex="$3"
 current_block_height="$4"
 
 # Please fill in the version of the programming language you used here to help us with debugging if we run into problems!
-# version="{PLEASE FILL YOUR VERSION HERE}"
+version="rustc 1.83.0"
 
 # Check if the 'version' variable is not null
 if [ -z "$version" ]; then
@@ -21,3 +21,4 @@ if [ -z "$version" ]; then
 fi
 
 # Your run command here:
+cargo run --manifest-path ./submissions/solution/rust/Cargo.toml -p route-builder $output_file_path $input_file_path $payment_request_hex $current_block_height
