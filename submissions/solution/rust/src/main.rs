@@ -59,6 +59,7 @@ fn main() {
     let pay_req = pay_req_str.parse::<Bolt11Invoice>().expect("Bad pay req");
     let mut expiry_time = pay_req.expiry_time().as_secs() as u32;
     let mut num_msat = pay_req.amount_milli_satoshis().expect("Missing amount");
+    println!("num_msat: {}", num_msat);
     //let block_height = args[4].clone();
     let hops = read_input();
     let mut simple_routes = vec![];
@@ -70,5 +71,4 @@ fn main() {
     }
     simple_routes.reverse();
     write_output(simple_routes.join("\n"));
-    //println!("hops: {:?}", hops);
 }
