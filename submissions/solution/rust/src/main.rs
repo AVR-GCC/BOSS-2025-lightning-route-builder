@@ -45,14 +45,14 @@ fn write_output(out_str: String) {
     let _ = file.write_all(out_str.as_bytes()).expect("Write failed");
 }
 
-fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String, u64, u32) {
-    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount, cur_expiry);
-    let numerator = cur_amount + hop.base_fee_msat;
+fn hop_to_simple_route(hop: &Hop, cur_amount: &f64, cur_expiry: &u32) -> (String, f64, u32) {
+    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount.round(), cur_expiry);
+    let numerator = cur_amount + hop.base_fee_msat as f64;
     let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
     let next_amount_f = numerator as f64 / divider;
-    let next_amount = next_amount_f.round() as u64;
+    //let next_amount = next_amount_f.round() as u64;
     let next_expiry = cur_expiry + hop.cltv_delta;
-    (line, next_amount, next_expiry)
+    (line, next_amount_f, next_expiry)
 }
 
 fn main() {
@@ -75,7 +75,7 @@ fn main() {
     let mut all_path_routes = vec![];
     for path in paths {
         let mut path_routes = vec![];
-        let mut path_amount = amount_per_path;
+        let mut path_amount = amount_per_path as f64;
         let mut path_expiration = expiry_time;
         for hop in path.iter().rev() {
             let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration);
