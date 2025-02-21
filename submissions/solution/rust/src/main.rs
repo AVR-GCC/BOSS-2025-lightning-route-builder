@@ -46,7 +46,7 @@ fn write_output(out_str: String) {
 }
 
 fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String, u64, u32) {
-    let line = format!("0,{},{},{},NULL", hop.channel_name, cur_amount, cur_expiry);
+    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount, cur_expiry);
     let numerator = cur_amount + hop.base_fee_msat;
     let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
     let next_amount_f = numerator as f64 / divider;
@@ -59,21 +59,32 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let pay_req_str = args[3].clone();
     let pay_req = pay_req_str.parse::<Bolt11Invoice>().expect("Bad pay req");
-    let mut num_msat = pay_req.amount_milli_satoshis().expect("Missing amount");
+    let num_msat = pay_req.amount_milli_satoshis().expect("Missing amount");
     let min_final_cltv_expiry_delta = pay_req.min_final_cltv_expiry_delta() as u32;
     let block_height: u32 = args[4].clone().parse().expect("Bad block height");
-    //let mut expiry_time = pay_req.expires_at().expect("Bad expiration").as_secs() as u32;
-    let mut expiry_time = min_final_cltv_expiry_delta + block_height;
-    println!("min_final_cltv_expiry_delta: {}", min_final_cltv_expiry_delta);
-    println!("block_height: {}", block_height);
+    let expiry_time = min_final_cltv_expiry_delta + block_height;
     let hops = read_input();
-    let mut simple_routes = vec![];
-    for hop in hops.iter().rev() {
-        let (line, amount, expiry) = hop_to_simple_route(&hop, &num_msat, &expiry_time);
-        simple_routes.push(line);
-        num_msat = amount;
-        expiry_time = expiry;
+    let mut paths = vec![];
+    for hop in hops.iter() {
+        if hop.path_id >= paths.len() as u32 {
+            paths.push(vec![]);
+        }
+        paths[hop.path_id as usize].push(hop);
     }
-    simple_routes.reverse();
-    write_output(simple_routes.join("\n"));
+    let amount_per_path = num_msat / paths.len() as u64;
+    let mut all_path_routes = vec![];
+    for path in paths {
+        let mut path_routes = vec![];
+        let mut path_amount = amount_per_path;
+        let mut path_expiration = expiry_time;
+        for hop in path.iter().rev() {
+            let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration);
+            path_routes.push(line);
+            path_amount = amount;
+            path_expiration = expiry;
+        }
+        path_routes.reverse();
+        all_path_routes.extend_from_slice(&path_routes);
+    }
+    write_output(all_path_routes.join("\n"));
 }
