@@ -37,11 +37,11 @@ fn write_output(out_str: String) {
     let _ = file.write_all(out_str.as_bytes()).expect("Write failed");
 }
 
-fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String, u64, u32) {
+fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32, tlv: String) -> (String, u64, u32) {
     let next_amount_f = *cur_amount as u64 + hop.base_fee_msat + (*cur_amount as u64 * hop.proportional_fee_ppm / 1_000_000);
     //let next_amount = next_amount_f.round() as u64;
     let next_expiry = cur_expiry + hop.cltv_delta;
-    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount, cur_expiry);
+    let line = format!("{},{},{},{},{}", hop.path_id, hop.channel_name, cur_amount, cur_expiry, tlv);
     (line, next_amount_f, next_expiry)
 }
 
@@ -64,6 +64,15 @@ fn main() {
     let min_final_cltv_expiry_delta = pay_req.min_final_cltv_expiry_delta() as u32;
     let block_height: u32 = args[4].clone().parse().expect("Bad block height");
     let expiry_time = min_final_cltv_expiry_delta + block_height;
+    let type_str = hex::encode(8_u64.to_be_bytes());
+    let values_length_str = hex::encode(40_u64.to_be_bytes());
+    let secret_str = pay_req.payment_secret();
+    let total_msat_str = hex::encode(num_msat.to_be_bytes());
+    let mut tlv = "".to_owned();
+    tlv.push_str(&type_str);
+    tlv.push_str(&values_length_str);
+    tlv.push_str(&secret_str.to_string());
+    tlv.push_str(&total_msat_str);
     let hops = read_input();
     let mut paths = vec![];
     for hop in hops.iter() {
@@ -78,8 +87,9 @@ fn main() {
         let mut path_routes = vec![];
         let mut path_amount = amount_per_path;
         let mut path_expiration = expiry_time;
-        for hop in path.iter().rev() {
-            let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration);
+        for (i, hop) in path.iter().rev().enumerate() {
+            let use_tlv = if i == 0 { tlv.clone() } else { "NULL".to_string() };
+            let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration, use_tlv);
             path_routes.push(line);
             path_amount = amount;
             path_expiration = expiry;
