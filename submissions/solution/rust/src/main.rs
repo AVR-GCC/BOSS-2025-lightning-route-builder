@@ -49,8 +49,8 @@ fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String
     let numerator = cur_amount + hop.base_fee_msat;
     let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
     let next_amount = (numerator as f64 / divider) as u64;
+    let line = format!("0,{},{},{},NULL", hop.channel_name, next_amount, cur_expiry);
     let next_expiry = cur_expiry + hop.cltv_delta;
-    let line = format!("0,{},{},{},NULL", hop.channel_name, next_amount, next_expiry);
     (line, next_amount, next_expiry)
 }
 
@@ -62,7 +62,7 @@ fn main() {
     let min_final_cltv_expiry_delta = pay_req.min_final_cltv_expiry_delta() as u32;
     let block_height: u32 = args[4].clone().parse().expect("Bad block height");
     //let mut expiry_time = pay_req.expires_at().expect("Bad expiration").as_secs() as u32;
-    let mut expiry_time = min_final_cltv_expiry_delta;
+    let mut expiry_time = min_final_cltv_expiry_delta + block_height;
     println!("min_final_cltv_expiry_delta: {}", min_final_cltv_expiry_delta);
     println!("block_height: {}", block_height);
     let hops = read_input();
