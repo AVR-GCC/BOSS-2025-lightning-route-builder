@@ -46,8 +46,9 @@ fn write_output(out_str: String) {
 }
 
 fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String, u64, u32) {
-    let fee = hop.base_fee_msat + hop.proportional_fee_ppm * cur_amount / 1_000_000;
-    let next_amount = cur_amount + fee;
+    let numerator = cur_amount + hop.base_fee_msat;
+    let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
+    let next_amount = (numerator as f64 / divider) as u64;
     let next_expiry = cur_expiry + hop.cltv_delta;
     let line = format!("0,{},{},{},NULL", hop.channel_name, next_amount, next_expiry);
     (line, next_amount, next_expiry)
@@ -59,7 +60,6 @@ fn main() {
     let pay_req = pay_req_str.parse::<Bolt11Invoice>().expect("Bad pay req");
     let mut expiry_time = pay_req.expiry_time().as_secs() as u32;
     let mut num_msat = pay_req.amount_milli_satoshis().expect("Missing amount");
-    println!("num_msat: {}", num_msat);
     //let block_height = args[4].clone();
     let hops = read_input();
     let mut simple_routes = vec![];
