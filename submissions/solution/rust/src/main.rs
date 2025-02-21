@@ -58,7 +58,7 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let pay_req_str = args[3].clone();
     let pay_req = pay_req_str.parse::<Bolt11Invoice>().expect("Bad pay req");
-    let mut expiry_time = pay_req.expiry_time().as_secs() as u32;
+    let mut expiry_time = pay_req.expires_at().expect("Bad expiration").as_secs() as u32;
     let mut num_msat = pay_req.amount_milli_satoshis().expect("Missing amount");
     //let block_height = args[4].clone();
     let hops = read_input();
