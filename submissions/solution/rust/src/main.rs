@@ -49,7 +49,7 @@ fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String
     let numerator = cur_amount + hop.base_fee_msat;
     let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
     let next_amount = (numerator as f64 / divider) as u64;
-    let next_expiry = cur_expiry + hop.cltv_delta + 10;
+    let next_expiry = cur_expiry + hop.cltv_delta;
     let line = format!("0,{},{},{},NULL", hop.channel_name, next_amount, next_expiry);
     (line, next_amount, next_expiry)
 }
@@ -58,9 +58,13 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let pay_req_str = args[3].clone();
     let pay_req = pay_req_str.parse::<Bolt11Invoice>().expect("Bad pay req");
-    let mut expiry_time = pay_req.expires_at().expect("Bad expiration").as_secs() as u32;
     let mut num_msat = pay_req.amount_milli_satoshis().expect("Missing amount");
-    //let block_height = args[4].clone();
+    let min_final_cltv_expiry_delta = pay_req.min_final_cltv_expiry_delta() as u32;
+    let block_height: u32 = args[4].clone().parse().expect("Bad block height");
+    //let mut expiry_time = pay_req.expires_at().expect("Bad expiration").as_secs() as u32;
+    let mut expiry_time = min_final_cltv_expiry_delta + block_height;
+    println!("min_final_cltv_expiry_delta: {}", min_final_cltv_expiry_delta);
+    println!("block_height: {}", block_height);
     let hops = read_input();
     let mut simple_routes = vec![];
     for hop in hops.iter().rev() {
