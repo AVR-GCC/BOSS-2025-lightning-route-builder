@@ -10,14 +10,6 @@ struct Hop {
     proportional_fee_ppm: u64
 }
 
-struct Output {
-    path_id: u32,
-    channel_name: String,
-    htlc_amount_msat: u32,
-    htlc_expiry: u32,
-    tlv: String
-}
-
 fn line_to_hop(line: String) -> Hop {
     let cols = line.split(',').collect::<Vec<&str>>();
     Hop {
@@ -49,7 +41,7 @@ fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String
     let next_amount_f = *cur_amount as u64 + hop.base_fee_msat + (*cur_amount as u64 * hop.proportional_fee_ppm / 1_000_000);
     //let next_amount = next_amount_f.round() as u64;
     let next_expiry = cur_expiry + hop.cltv_delta;
-    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, next_amount_f, cur_expiry);
+    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount, cur_expiry);
     (line, next_amount_f, next_expiry)
 }
 
