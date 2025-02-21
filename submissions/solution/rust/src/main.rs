@@ -62,7 +62,7 @@ fn main() {
     let min_final_cltv_expiry_delta = pay_req.min_final_cltv_expiry_delta() as u32;
     let block_height: u32 = args[4].clone().parse().expect("Bad block height");
     //let mut expiry_time = pay_req.expires_at().expect("Bad expiration").as_secs() as u32;
-    let mut expiry_time = min_final_cltv_expiry_delta + block_height;
+    let mut expiry_time = min_final_cltv_expiry_delta;
     println!("min_final_cltv_expiry_delta: {}", min_final_cltv_expiry_delta);
     println!("block_height: {}", block_height);
     let hops = read_input();
