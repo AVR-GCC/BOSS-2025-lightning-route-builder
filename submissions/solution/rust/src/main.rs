@@ -50,7 +50,7 @@ fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32) -> (String
     let numerator = cur_amount + hop.base_fee_msat;
     let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
     let next_amount_f = numerator as f64 / divider;
-    let next_amount = next_amount_f as u64;
+    let next_amount = next_amount_f.round() as u64;
     let next_expiry = cur_expiry + hop.cltv_delta;
     (line, next_amount, next_expiry)
 }
