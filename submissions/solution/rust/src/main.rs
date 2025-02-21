@@ -46,7 +46,7 @@ fn write_output(out_str: String) {
 }
 
 fn hop_to_simple_route(hop: &Hop, cur_amount: &f64, cur_expiry: &u32) -> (String, f64, u32) {
-    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount.round(), cur_expiry);
+    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount.floor(), cur_expiry);
     let numerator = cur_amount + hop.base_fee_msat as f64;
     let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
     let next_amount_f = numerator as f64 / divider;
