@@ -25,7 +25,7 @@ fn read_input() -> Vec<Hop> {
     let args: Vec<String> = env::args().collect();
     let input_path = args[2].clone();
     let input_string = fs::read_to_string(input_path).expect("File not found");
-    let lines = dbg!(&input_string).split('\n').collect::<Vec<&str>>();
+    let lines = input_string.split('\n').collect::<Vec<&str>>();
     lines[1..lines.len() - 1].iter().map(|line| line_to_hop(line.to_string())).collect()
 }
 
@@ -63,7 +63,7 @@ fn main() {
     tlv.push_str(&total_msat_str);
     let hops = read_input();
     let mut paths = vec![];
-    for hop in dbg!(&hops).iter() {
+    for hop in hops.iter() {
         if hop.path_id >= paths.len() as u32 {
             paths.push(vec![]);
         }
@@ -76,7 +76,7 @@ fn main() {
         let mut path_routes = vec![];
         let mut path_amount = amount_per_path;
         let mut path_expiration = expiry_time;
-        for (i, hop) in dbg!(path).iter().rev().enumerate() {
+        for (i, hop) in path.iter().rev().enumerate() {
             let use_tlv = if i == 0 && num_paths != 1 { tlv.clone() } else { "NULL".to_string() };
             let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration, use_tlv);
             path_routes.push(line);
@@ -87,5 +87,5 @@ fn main() {
         all_path_routes.extend_from_slice(&path_routes);
     }
     let final_str = all_path_routes.join("\n");
-    write_output(dbg!(final_str));
+    write_output(final_str);
 }
