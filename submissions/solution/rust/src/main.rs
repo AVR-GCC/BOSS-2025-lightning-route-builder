@@ -63,7 +63,7 @@ fn main() {
     tlv.push_str(&total_msat_str);
     let hops = read_input();
     let mut paths = vec![];
-    for hop in hops.iter() {
+    for hop in dbg!(&hops).iter() {
         if hop.path_id >= paths.len() as u32 {
             paths.push(vec![]);
         }
