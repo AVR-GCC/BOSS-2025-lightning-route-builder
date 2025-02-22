@@ -71,12 +71,13 @@ fn main() {
     }
     let amount_per_path = num_msat / paths.len() as u64;
     let mut all_path_routes = vec![];
+    let num_paths = paths.len();
     for path in paths {
         let mut path_routes = vec![];
         let mut path_amount = amount_per_path;
         let mut path_expiration = expiry_time;
         for (i, hop) in dbg!(path).iter().rev().enumerate() {
-            let use_tlv = if i == 0 { /*tlv.clone()*/"NULL".to_string() } else { "NULL".to_string() };
+            let use_tlv = if i == 0 && num_paths != 1 { tlv.clone() } else { "NULL".to_string() };
             let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration, use_tlv);
             path_routes.push(line);
             path_amount = amount;
