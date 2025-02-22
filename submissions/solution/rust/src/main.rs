@@ -25,7 +25,7 @@ fn read_input() -> Vec<Hop> {
     let args: Vec<String> = env::args().collect();
     let input_path = args[2].clone();
     let input_string = fs::read_to_string(input_path).expect("File not found");
-    let lines = input_string.split('\n').collect::<Vec<&str>>();
+    let lines = dbg!(&input_string).split('\n').collect::<Vec<&str>>();
     lines[1..lines.len() - 1].iter().map(|line| line_to_hop(line.to_string())).collect()
 }
 
