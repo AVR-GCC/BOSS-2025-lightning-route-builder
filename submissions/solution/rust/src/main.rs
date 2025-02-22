@@ -76,7 +76,7 @@ fn main() {
         let mut path_amount = amount_per_path;
         let mut path_expiration = expiry_time;
         for (i, hop) in path.iter().rev().enumerate() {
-            let use_tlv = if i == 0 { tlv.clone() } else { "NULL".to_string() };
+            let use_tlv = if i == 0 { "NULL".to_string()/*tlv.clone()*/ } else { "NULL".to_string() };
             let (line, amount, expiry) = hop_to_simple_route(&hop, &path_amount, &path_expiration, use_tlv);
             path_routes.push(line);
             path_amount = amount;
