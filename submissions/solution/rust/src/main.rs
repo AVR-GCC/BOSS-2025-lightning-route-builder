@@ -85,5 +85,6 @@ fn main() {
         path_routes.reverse();
         all_path_routes.extend_from_slice(&path_routes);
     }
-    write_output(all_path_routes.join("\n"));
+    let final_str = all_path_routes.join("\n");
+    write_output(dbg!(final_str));
 }
