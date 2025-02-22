@@ -39,22 +39,10 @@ fn write_output(out_str: String) {
 
 fn hop_to_simple_route(hop: &Hop, cur_amount: &u64, cur_expiry: &u32, tlv: String) -> (String, u64, u32) {
     let next_amount_f = *cur_amount as u64 + hop.base_fee_msat + (*cur_amount as u64 * hop.proportional_fee_ppm / 1_000_000);
-    //let next_amount = next_amount_f.round() as u64;
     let next_expiry = cur_expiry + hop.cltv_delta;
     let line = format!("{},{},{},{},{}", hop.path_id, hop.channel_name, cur_amount, cur_expiry, tlv);
     (line, next_amount_f, next_expiry)
 }
-
-//fn hop_to_simple_route(hop: &Hop, cur_amount: &f64, cur_expiry: &u32) -> (String, f64, u32) {
-//    let cur_amount_int = *cur_amount as u64;
-//    let line = format!("{},{},{},{},NULL", hop.path_id, hop.channel_name, cur_amount_int, cur_expiry);
-//    let numerator = cur_amount + hop.base_fee_msat as f64;
-//    let divider = 1.0 - hop.proportional_fee_ppm as f64 / 1_000_000.0;
-//    let next_amount_f = numerator as f64 / divider;
-//    //let next_amount = next_amount_f.round() as u64;
-//    let next_expiry = cur_expiry + hop.cltv_delta;
-//    (line, next_amount_f, next_expiry)
-//}
 
 fn main() {
     let args: Vec<String> = env::args().collect();
